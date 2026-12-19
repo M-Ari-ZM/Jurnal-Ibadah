@@ -56,11 +56,11 @@ export function renderFardhuCircle({
   const row = document.createElement("div");
   row.className = "fardhu-row";
 
-  // Left slot: Ba'diyah
-  const badiyahId = nextPrayer ? nextPrayer.badiyah : null;
-  const badiyahActive = badiyahId ? Boolean(data.rawatib?.[badiyahId]) : false;
+  // Left slot: Qobliyah
+  const qobliyahId = nextPrayer ? nextPrayer.qobliyah : null;
+  const qobliyahActive = qobliyahId ? Boolean(data.rawatib?.[qobliyahId]) : false;
   row.appendChild(
-    createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, onToggleRawatib)
+    createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, onToggleRawatib)
   );
 
   // Center slot: Fardhu
@@ -94,11 +94,11 @@ export function renderFardhuCircle({
   }
   row.appendChild(btn);
 
-  // Right slot: Qobliyah
-  const qobliyahId = nextPrayer ? nextPrayer.qobliyah : null;
-  const qobliyahActive = qobliyahId ? Boolean(data.rawatib?.[qobliyahId]) : false;
+  // Right slot: Ba'diyah
+  const badiyahId = nextPrayer ? nextPrayer.badiyah : null;
+  const badiyahActive = badiyahId ? Boolean(data.rawatib?.[badiyahId]) : false;
   row.appendChild(
-    createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, onToggleRawatib)
+    createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, onToggleRawatib)
   );
 
   const progress = document.createElement("p");
@@ -143,5 +143,53 @@ export function renderQuranList(container, entries, onDelete) {
       .addEventListener("click", () => onDelete(index));
 
     container.appendChild(item);
+  });
+}
+
+export function renderDoneList(container, data) {
+  container.innerHTML = "";
+  const items = [];
+
+  FARDHU_ITEMS.forEach((item) => {
+    const fardhuDone = Boolean(data.fardhu?.[item.id]);
+    const qobliyahDone = item.qobliyah && Boolean(data.rawatib?.[item.qobliyah]);
+    const badiyahDone = item.badiyah && Boolean(data.rawatib?.[item.badiyah]);
+
+    if (fardhuDone || qobliyahDone || badiyahDone) {
+      const badges = [];
+      if (fardhuDone) badges.push("Fardhu");
+      if (qobliyahDone) badges.push("Qobliyah");
+      if (badiyahDone) badges.push("Ba'diyah");
+
+      items.push({
+        label: `Shalat ${item.label}`,
+        badges
+      });
+    }
+  });
+
+  (data.quran || []).forEach((entry) => {
+    items.push({
+      label: `${entry.surah} · Ayat ${entry.ayat}`,
+      badges: ["Al-Qur'an"]
+    });
+  });
+
+  if (items.length === 0) {
+    container.innerHTML = `<p class="card-subtitle">Belum ada ibadah yang dicatat hari ini.</p>`;
+    return;
+  }
+
+  items.forEach((item) => {
+    const el = document.createElement("div");
+    el.className = "done-item";
+    const badgesHtml = item.badges
+      .map((b) => `<span class="done-badge">${b}</span>`)
+      .join("");
+    el.innerHTML = `
+      <span class="done-item-label">✓ ${item.label}</span>
+      <div class="done-badges">${badgesHtml}</div>
+    `;
+    container.appendChild(el);
   });
 }

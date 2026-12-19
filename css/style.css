@@ -402,6 +402,45 @@ body {
   background: rgba(220, 38, 38, 0.08);
 }
 
+/* Done List */
+.done-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.done-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-root);
+}
+
+.done-item-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.done-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.done-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-muted);
+  color: var(--accent-hover);
+}
+
 @media (max-width: 540px) {
   .quran-form {
     grid-template-columns: 1fr;

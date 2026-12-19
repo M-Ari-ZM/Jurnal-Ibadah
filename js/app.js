@@ -1,6 +1,7 @@
 import { formatTodayLabel, getTodayKey } from "./utils.js";
 import { getDayData, saveDayData } from "./storage.js";
 import {
+  renderDoneList,
   renderFardhuCircle,
   renderQuranList
 } from "./ui.js";
@@ -14,7 +15,8 @@ const els = {
   quranForm: document.getElementById("quranForm"),
   surahInput: document.getElementById("surahInput"),
   ayatInput: document.getElementById("ayatInput"),
-  quranList: document.getElementById("quranList")
+  quranList: document.getElementById("quranList"),
+  doneList: document.getElementById("doneList")
 };
 
 function render() {
@@ -44,6 +46,8 @@ function render() {
     saveDayData(todayKey, current);
     render();
   });
+
+  renderDoneList(els.doneList, data);
 }
 
 els.quranForm.addEventListener("submit", (e) => {
