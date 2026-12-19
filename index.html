@@ -2,7 +2,7 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Jurnal Ibadah</title>
     <meta
       name="description"
@@ -86,7 +86,7 @@
           <div class="done-list" id="doneList"></div>
         </section>
 
-        <!-- Card 3: Surah Al-Qur'an & Ayat -->
+        <!-- Card 2: Surah Al-Qur'an & Ayat -->
         <section class="card">
           <div class="card-header">
             <div>
@@ -96,7 +96,7 @@
           </div>
 
           <form class="quran-form" id="quranForm">
-            <div class="input-field">
+            <div class="input-field input-field-full">
               <label for="surahSelect">Nama Surah</label>
               <select id="surahSelect" required></select>
             </div>
@@ -105,6 +105,7 @@
               <input
                 type="number"
                 id="ayatStartInput"
+                inputmode="numeric"
                 min="1"
                 placeholder="1"
                 required
@@ -115,12 +116,13 @@
               <input
                 type="number"
                 id="ayatEndInput"
+                inputmode="numeric"
                 min="1"
                 placeholder="7"
                 required
               />
             </div>
-            <button type="submit" class="btn-primary">Tambah</button>
+            <button type="submit" class="btn-primary quran-submit-btn">Tambah</button>
           </form>
 
           <div class="quran-list" id="quranList"></div>
