@@ -14,15 +14,28 @@ export const RAWATIB_ITEMS = [
   { id: "badiyah_isya", label: "Ba'diyah Isya" }
 ];
 
-export function isPrayerTimeReached(item, now = new Date()) {
+export function getEffectivePrayerTime(item, customTimes = {}) {
+  const custom = customTimes[item.id];
+  if (custom && typeof custom === "string" && custom.includes(":")) {
+    const [h, m] = custom.split(":").map(Number);
+    if (!Number.isNaN(h) && !Number.isNaN(m)) {
+      return { hour: h, minute: m };
+    }
+  }
+  return { hour: item.startHour, minute: item.startMinute };
+}
+
+export function isPrayerTimeReached(item, customTimes = {}, now = new Date()) {
+  const { hour, minute } = getEffectivePrayerTime(item, customTimes);
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const targetMinutes = item.startHour * 60 + item.startMinute;
+  const targetMinutes = hour * 60 + minute;
   return currentMinutes >= targetMinutes;
 }
 
-export function formatPrayerTime(item) {
-  const hh = String(item.startHour).padStart(2, "0");
-  const mm = String(item.startMinute).padStart(2, "0");
+export function formatPrayerTime(item, customTimes = {}) {
+  const { hour, minute } = getEffectivePrayerTime(item, customTimes);
+  const hh = String(hour).padStart(2, "0");
+  const mm = String(minute).padStart(2, "0");
   return `${hh}:${mm}`;
 }
 

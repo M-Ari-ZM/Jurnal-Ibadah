@@ -54,6 +54,7 @@ function createRawatibCircle(
 export function renderFardhuCircle({
   container,
   data,
+  customTimes,
   onCompleteFardhu,
   onToggleRawatib
 }) {
@@ -65,7 +66,9 @@ export function renderFardhuCircle({
   const row = document.createElement("div");
   row.className = "fardhu-row";
 
-  const isReady = nextPrayer ? isPrayerTimeReached(nextPrayer) : false;
+  const isReady = nextPrayer
+    ? isPrayerTimeReached(nextPrayer, customTimes)
+    : false;
 
   // Left slot: Qobliyah
   const qobliyahId = nextPrayer ? nextPrayer.qobliyah : null;
@@ -93,7 +96,7 @@ export function renderFardhuCircle({
       btn.disabled = true;
       btn.innerHTML = `
         <span class="fardhu-circle-name">${nextPrayer.label}</span>
-        <span class="fardhu-circle-hint">Mulai ${formatPrayerTime(nextPrayer)}</span>
+        <span class="fardhu-circle-hint">Mulai ${formatPrayerTime(nextPrayer, customTimes)}</span>
       `;
     } else {
       btn.innerHTML = `
@@ -202,5 +205,28 @@ export function renderDoneList(container, data) {
       <div class="done-badges">${badgesHtml}</div>
     `;
     container.appendChild(el);
+  });
+}
+
+export function renderPrayerTimeInputs(container, customTimes) {
+  container.innerHTML = "";
+  FARDHU_ITEMS.forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "settings-row";
+    row.innerHTML = `
+      <label for="time_${item.id}">${item.label}</label>
+      <input
+        type="text"
+        inputmode="numeric"
+        pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
+        maxlength="5"
+        placeholder="HH:MM"
+        id="time_${item.id}"
+        name="${item.id}"
+        value="${formatPrayerTime(item, customTimes)}"
+        required
+      />
+    `;
+    container.appendChild(row);
   });
 }
