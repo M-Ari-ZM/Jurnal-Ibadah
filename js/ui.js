@@ -1,0 +1,147 @@
+import {
+  FARDHU_ITEMS,
+  RAWATIB_ITEMS,
+  formatPrayerTime,
+  isPrayerTimeReached
+} from "./utils.js";
+
+function createToggleButton(item, isActive, onToggle) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `toggle-btn${isActive ? " active" : ""}`;
+  btn.setAttribute("aria-pressed", String(isActive));
+
+  btn.innerHTML = `
+    <span class="toggle-indicator">${isActive ? "✓" : ""}</span>
+    <span>${item.label}</span>
+  `;
+
+  btn.addEventListener("click", () => onToggle(item.id));
+  return btn;
+}
+
+function createRawatibCircle(label, rawatibId, isActive, onToggleRawatib) {
+  const slot = document.createElement("div");
+  slot.className = "rawatib-slot";
+
+  if (!rawatibId) {
+    return slot;
+  }
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = `rawatib-circle-btn${isActive ? " active" : ""}`;
+  btn.setAttribute("aria-pressed", String(isActive));
+  btn.innerHTML = `
+    <span>${label}</span>
+    <span>${isActive ? "✓" : ""}</span>
+  `;
+  btn.addEventListener("click", () => onToggleRawatib(rawatibId));
+
+  slot.appendChild(btn);
+  return slot;
+}
+
+export function renderFardhuCircle({
+  container,
+  data,
+  onCompleteFardhu,
+  onToggleRawatib
+}) {
+  container.innerHTML = "";
+
+  const doneCount = FARDHU_ITEMS.filter((item) => data.fardhu?.[item.id]).length;
+  const nextPrayer = FARDHU_ITEMS.find((item) => !data.fardhu?.[item.id]);
+
+  const row = document.createElement("div");
+  row.className = "fardhu-row";
+
+  // Left slot: Ba'diyah
+  const badiyahId = nextPrayer ? nextPrayer.badiyah : null;
+  const badiyahActive = badiyahId ? Boolean(data.rawatib?.[badiyahId]) : false;
+  row.appendChild(
+    createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, onToggleRawatib)
+  );
+
+  // Center slot: Fardhu
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fardhu-circle-btn";
+
+  if (!nextPrayer) {
+    btn.classList.add("completed");
+    btn.disabled = true;
+    btn.innerHTML = `
+      <span class="fardhu-circle-name">Selesai</span>
+      <span class="fardhu-circle-hint">Alhamdulillah 5/5</span>
+    `;
+  } else {
+    const isReady = isPrayerTimeReached(nextPrayer);
+    if (!isReady) {
+      btn.classList.add("locked");
+      btn.disabled = true;
+      btn.innerHTML = `
+        <span class="fardhu-circle-name">${nextPrayer.label}</span>
+        <span class="fardhu-circle-hint">Mulai ${formatPrayerTime(nextPrayer)}</span>
+      `;
+    } else {
+      btn.innerHTML = `
+        <span class="fardhu-circle-name">${nextPrayer.label}</span>
+        <span class="fardhu-circle-hint">Ketuk jika sudah</span>
+      `;
+      btn.addEventListener("click", () => onCompleteFardhu(nextPrayer.id));
+    }
+  }
+  row.appendChild(btn);
+
+  // Right slot: Qobliyah
+  const qobliyahId = nextPrayer ? nextPrayer.qobliyah : null;
+  const qobliyahActive = qobliyahId ? Boolean(data.rawatib?.[qobliyahId]) : false;
+  row.appendChild(
+    createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, onToggleRawatib)
+  );
+
+  const progress = document.createElement("p");
+  progress.className = "fardhu-progress-text";
+  progress.textContent = `Selesai hari ini: ${doneCount} / ${FARDHU_ITEMS.length}`;
+
+  container.appendChild(row);
+  container.appendChild(progress);
+}
+
+export function renderRawatibButtons({ container, data, onToggleRawatib }) {
+  container.innerHTML = "";
+  RAWATIB_ITEMS.forEach((item) => {
+    const active = Boolean(data.rawatib?.[item.id]);
+    container.appendChild(
+      createToggleButton(item, active, onToggleRawatib)
+    );
+  });
+}
+
+export function renderQuranList(container, entries, onDelete) {
+  container.innerHTML = "";
+
+  if (!entries || entries.length === 0) {
+    container.innerHTML = `<p class="card-subtitle">Belum ada bacaan Al-Qur'an yang dicatat hari ini.</p>`;
+    return;
+  }
+
+  entries.forEach((entry, index) => {
+    const item = document.createElement("div");
+    item.className = "quran-item";
+    item.innerHTML = `
+      <div class="quran-info">
+        <span>${entry.surah}</span>
+        <span class="quran-ayat">· Ayat ${entry.ayat}</span>
+      </div>
+      <button type="button" class="btn-delete" aria-label="Hapus">Hapus</button>
+    `;
+
+    item
+      .querySelector(".btn-delete")
+      .addEventListener("click", () => onDelete(index));
+
+    container.appendChild(item);
+  });
+}

@@ -1,0 +1,9 @@
+{
+  "name": "Jurnal Ibadah",
+  "short_name": "Jurnal Ibadah",
+  "description": "Aplikasi pencatatan ibadah harian, sholat wajib, sunnah, dan tilawah.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef8f3",
+  "theme_color": "#16a34a"
+}

@@ -1,0 +1,44 @@
+export const FARDHU_ITEMS = [
+  { id: "subuh", label: "Subuh", startHour: 4, startMinute: 30, qobliyah: "qobliyah_subuh", badiyah: null },
+  { id: "dzuhur", label: "Dzuhur", startHour: 12, startMinute: 0, qobliyah: "qobliyah_dzuhur", badiyah: "badiyah_dzuhur" },
+  { id: "ashar", label: "Ashar", startHour: 15, startMinute: 15, qobliyah: null, badiyah: null },
+  { id: "maghrib", label: "Maghrib", startHour: 18, startMinute: 0, qobliyah: null, badiyah: "badiyah_maghrib" },
+  { id: "isya", label: "Isya", startHour: 19, startMinute: 15, qobliyah: null, badiyah: "badiyah_isya" }
+];
+
+export const RAWATIB_ITEMS = [
+  { id: "qobliyah_subuh", label: "Qobliyah Subuh" },
+  { id: "qobliyah_dzuhur", label: "Qobliyah Dzuhur" },
+  { id: "badiyah_dzuhur", label: "Ba'diyah Dzuhur" },
+  { id: "badiyah_maghrib", label: "Ba'diyah Maghrib" },
+  { id: "badiyah_isya", label: "Ba'diyah Isya" }
+];
+
+export function isPrayerTimeReached(item, now = new Date()) {
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  const targetMinutes = item.startHour * 60 + item.startMinute;
+  return currentMinutes >= targetMinutes;
+}
+
+export function formatPrayerTime(item) {
+  const hh = String(item.startHour).padStart(2, "0");
+  const mm = String(item.startMinute).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
+export function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function formatTodayLabel() {
+  return new Date().toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  });
+}

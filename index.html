@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jurnal Ibadah</title>
+    <meta
+      name="description"
+      content="Aplikasi pencatatan shalat fardhu, shalat rawatib, dan bacaan Al-Qur'an harian."
+    />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#16a34a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Jurnal Ibadah" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Jurnal<span>Ibadah</span></h1>
+            <p class="brand-subtitle" id="todayDateLabel">Hari ini</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-stack">
+        <!-- Card 1: Shalat Fardhu & Rawatib -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Shalat Fardhu & Rawatib</h2>
+              <p class="card-subtitle">Tandai shalat fardhu beserta sunnah rawatibnya</p>
+            </div>
+          </div>
+          <div class="fardhu-circle-wrap" id="fardhuCircleWrap"></div>
+        </section>
+
+        <!-- Card 2: Surah Al-Qur'an & Ayat -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Bacaan Al-Qur'an</h2>
+              <p class="card-subtitle">Catat surah dan ayat yang sudah dibaca</p>
+            </div>
+          </div>
+
+          <form class="quran-form" id="quranForm">
+            <div class="input-field">
+              <label for="surahInput">Nama Surah</label>
+              <input
+                type="text"
+                id="surahInput"
+                placeholder="Contoh: Al-Baqarah"
+                required
+              />
+            </div>
+            <div class="input-field">
+              <label for="ayatInput">Ayat</label>
+              <input
+                type="text"
+                id="ayatInput"
+                placeholder="Contoh: 1-10"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-primary">Tambah</button>
+          </form>
+
+          <div class="quran-list" id="quranList"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
