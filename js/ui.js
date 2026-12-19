@@ -1,9 +1,5 @@
-import {
-  FARDHU_ITEMS,
-  RAWATIB_ITEMS,
-  formatPrayerTime,
-  isPrayerTimeReached
-} from "./utils.js";
+import { FARDHU_ITEMS, RAWATIB_ITEMS, formatPrayerTime, isPrayerTimeReached } from "./utils.js";
+import { SURAHS } from "./surahs.js";
 
 function createToggleButton(item, isActive, onToggle) {
   const btn = document.createElement("button");
@@ -90,7 +86,6 @@ export function renderFardhuCircle({
       <span class="fardhu-circle-hint">Alhamdulillah 5/5</span>
     `;
   } else {
-    const isReady = isPrayerTimeReached(nextPrayer);
     if (!isReady) {
       btn.classList.add("locked");
       btn.disabled = true;
@@ -228,5 +223,15 @@ export function renderPrayerTimeInputs(container, customTimes) {
       />
     `;
     container.appendChild(row);
+  });
+}
+
+export function renderSurahSelect(selectEl) {
+  selectEl.innerHTML = "";
+  SURAHS.forEach((surah) => {
+    const opt = document.createElement("option");
+    opt.value = String(surah.number);
+    opt.textContent = `${surah.number}. ${surah.name} (${surah.totalAyat} ayat)`;
+    selectEl.appendChild(opt);
   });
 }
