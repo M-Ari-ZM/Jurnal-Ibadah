@@ -20,7 +20,13 @@ function createToggleButton(item, isActive, onToggle) {
   return btn;
 }
 
-function createRawatibCircle(label, rawatibId, isActive, onToggleRawatib) {
+function createRawatibCircle(
+  label,
+  rawatibId,
+  isActive,
+  isReady,
+  onToggleRawatib
+) {
   const slot = document.createElement("div");
   slot.className = "rawatib-slot";
 
@@ -30,13 +36,16 @@ function createRawatibCircle(label, rawatibId, isActive, onToggleRawatib) {
 
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = `rawatib-circle-btn${isActive ? " active" : ""}`;
+  btn.className = `rawatib-circle-btn${isActive ? " active" : ""}${!isReady ? " locked" : ""}`;
+  btn.disabled = !isReady;
   btn.setAttribute("aria-pressed", String(isActive));
   btn.innerHTML = `
     <span>${label}</span>
     <span>${isActive ? "✓" : ""}</span>
   `;
-  btn.addEventListener("click", () => onToggleRawatib(rawatibId));
+  if (isReady) {
+    btn.addEventListener("click", () => onToggleRawatib(rawatibId));
+  }
 
   slot.appendChild(btn);
   return slot;
@@ -56,11 +65,13 @@ export function renderFardhuCircle({
   const row = document.createElement("div");
   row.className = "fardhu-row";
 
+  const isReady = nextPrayer ? isPrayerTimeReached(nextPrayer) : false;
+
   // Left slot: Qobliyah
   const qobliyahId = nextPrayer ? nextPrayer.qobliyah : null;
   const qobliyahActive = qobliyahId ? Boolean(data.rawatib?.[qobliyahId]) : false;
   row.appendChild(
-    createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, onToggleRawatib)
+    createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, isReady, onToggleRawatib)
   );
 
   // Center slot: Fardhu
@@ -98,7 +109,7 @@ export function renderFardhuCircle({
   const badiyahId = nextPrayer ? nextPrayer.badiyah : null;
   const badiyahActive = badiyahId ? Boolean(data.rawatib?.[badiyahId]) : false;
   row.appendChild(
-    createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, onToggleRawatib)
+    createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, isReady, onToggleRawatib)
   );
 
   const progress = document.createElement("p");

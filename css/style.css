@@ -173,10 +173,17 @@ body {
   padding: 6px;
 }
 
-.rawatib-circle-btn:hover {
+.rawatib-circle-btn:hover:not(:disabled) {
   background: var(--bg-raised);
   border-color: var(--accent);
   color: var(--accent-hover);
+}
+
+.rawatib-circle-btn.locked {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+  color: #6b7280;
+  cursor: not-allowed;
 }
 
 .rawatib-circle-btn.active {
