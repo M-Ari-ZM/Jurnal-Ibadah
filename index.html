@@ -97,20 +97,26 @@
 
           <form class="quran-form" id="quranForm">
             <div class="input-field">
-              <label for="surahInput">Nama Surah</label>
+              <label for="surahSelect">Nama Surah</label>
+              <select id="surahSelect" required></select>
+            </div>
+            <div class="input-field">
+              <label for="ayatStartInput">Ayat Mulai</label>
               <input
-                type="text"
-                id="surahInput"
-                placeholder="Contoh: Al-Baqarah"
+                type="number"
+                id="ayatStartInput"
+                min="1"
+                placeholder="1"
                 required
               />
             </div>
             <div class="input-field">
-              <label for="ayatInput">Ayat</label>
+              <label for="ayatEndInput">Ayat Akhir</label>
               <input
-                type="text"
-                id="ayatInput"
-                placeholder="Contoh: 1-10"
+                type="number"
+                id="ayatEndInput"
+                min="1"
+                placeholder="7"
                 required
               />
             </div>

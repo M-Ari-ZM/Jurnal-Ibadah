@@ -361,7 +361,7 @@ body {
 /* Quran Form */
 .quran-form {
   display: grid;
-  grid-template-columns: 1fr 120px auto;
+  grid-template-columns: 1fr 100px 100px auto;
   gap: 10px;
   align-items: end;
   margin-bottom: 16px;
@@ -379,7 +379,8 @@ body {
   color: var(--text-secondary);
 }
 
-.input-field input {
+.input-field input,
+.input-field select {
   width: 100%;
   font-family: var(--font);
   font-size: 0.92rem;
@@ -392,7 +393,8 @@ body {
   transition: border-color var(--dur) var(--ease);
 }
 
-.input-field input:focus {
+.input-field input:focus,
+.input-field select:focus {
   border-color: var(--border-focus);
   background: var(--bg-surface);
 }

@@ -1,4 +1,5 @@
 import { FARDHU_ITEMS, formatTodayLabel, getTodayKey } from "./utils.js";
+import { SURAHS } from "./surahs.js";
 import {
   getCustomPrayerTimes,
   getDayData,
@@ -9,7 +10,8 @@ import {
   renderDoneList,
   renderFardhuCircle,
   renderPrayerTimeInputs,
-  renderQuranList
+  renderQuranList,
+  renderSurahSelect
 } from "./ui.js";
 import { registerPWA } from "./pwa.js";
 
@@ -19,8 +21,9 @@ const els = {
   todayDateLabel: document.getElementById("todayDateLabel"),
   fardhuCircleWrap: document.getElementById("fardhuCircleWrap"),
   quranForm: document.getElementById("quranForm"),
-  surahInput: document.getElementById("surahInput"),
-  ayatInput: document.getElementById("ayatInput"),
+  surahSelect: document.getElementById("surahSelect"),
+  ayatStartInput: document.getElementById("ayatStartInput"),
+  ayatEndInput: document.getElementById("ayatEndInput"),
   quranList: document.getElementById("quranList"),
   doneList: document.getElementById("doneList"),
   btnPrayerSettings: document.getElementById("btnPrayerSettings"),
@@ -64,19 +67,37 @@ function render() {
   renderDoneList(els.doneList, data);
 }
 
+function updateAyatBounds() {
+  const surahNum = Number(els.surahSelect.value);
+  const surah = SURAHS.find((s) => s.number === surahNum) || SURAHS[0];
+  els.ayatStartInput.max = String(surah.totalAyat);
+  els.ayatEndInput.max = String(surah.totalAyat);
+  els.ayatStartInput.placeholder = "1";
+  els.ayatEndInput.placeholder = String(surah.totalAyat);
+}
+
+els.surahSelect.addEventListener("change", updateAyatBounds);
+
 els.quranForm.addEventListener("submit", (e) => {
   e.preventDefault();
-  const surah = els.surahInput.value.trim();
-  const ayat = els.ayatInput.value.trim();
-  if (!surah || !ayat) return;
+  const surahNum = Number(els.surahSelect.value);
+  const surah = SURAHS.find((s) => s.number === surahNum);
+  const start = Number(els.ayatStartInput.value);
+  const end = Number(els.ayatEndInput.value);
 
+  if (!surah || start < 1 || end < start || end > surah.totalAyat) {
+    alert(`Rentang ayat harus antara 1 sampai ${surah ? surah.totalAyat : 1}, dan Ayat Akhir >= Ayat Mulai.`);
+    return;
+  }
+
+  const ayatLabel = start === end ? String(start) : `${start}-${end}`;
   const current = getDayData(todayKey);
-  current.quran.push({ surah, ayat });
+  current.quran.push({ surah: surah.name, ayat: ayatLabel });
   saveDayData(todayKey, current);
 
-  els.surahInput.value = "";
-  els.ayatInput.value = "";
-  els.surahInput.focus();
+  els.ayatStartInput.value = "";
+  els.ayatEndInput.value = "";
+  els.ayatStartInput.focus();
   render();
 });
 
@@ -116,4 +137,6 @@ els.btnResetPrayerTimes.addEventListener("click", () => {
 });
 
 registerPWA();
+renderSurahSelect(els.surahSelect);
+updateAyatBounds();
 render();
