@@ -1,17 +1,55 @@
 export const FARDHU_ITEMS = [
-  { id: "subuh", label: "Subuh", startHour: 4, startMinute: 30, qobliyah: "qobliyah_subuh", badiyah: null },
-  { id: "dzuhur", label: "Dzuhur", startHour: 12, startMinute: 0, qobliyah: "qobliyah_dzuhur", badiyah: "badiyah_dzuhur" },
-  { id: "ashar", label: "Ashar", startHour: 15, startMinute: 15, qobliyah: null, badiyah: null },
-  { id: "maghrib", label: "Maghrib", startHour: 18, startMinute: 0, qobliyah: null, badiyah: "badiyah_maghrib" },
-  { id: "isya", label: "Isya", startHour: 19, startMinute: 15, qobliyah: null, badiyah: "badiyah_isya" }
+  {
+    id: "subuh",
+    label: "Subuh",
+    startHour: 4,
+    startMinute: 30,
+    qobliyah: "qobliyah_subuh",
+    badiyah: null,
+  },
+  {
+    id: "dzuhur",
+    label: "Dzuhur",
+    startHour: 12,
+    startMinute: 0,
+    qobliyah: "qobliyah_dzuhur",
+    badiyah: "badiyah_dzuhur",
+  },
+  {
+    id: "ashar",
+    label: "Ashar",
+    startHour: 15,
+    startMinute: 15,
+    qobliyah: "qobliyah_ashar",
+    badiyah: null,
+  },
+  {
+    id: "maghrib",
+    label: "Maghrib",
+    startHour: 18,
+    startMinute: 0,
+    qobliyah: "qobliyah_maghrib",
+    badiyah: "badiyah_maghrib",
+  },
+  {
+    id: "isya",
+    label: "Isya",
+    startHour: 19,
+    startMinute: 15,
+    qobliyah: "qobliyah_isya",
+    badiyah: "badiyah_isya",
+  },
 ];
 
 export const RAWATIB_ITEMS = [
   { id: "qobliyah_subuh", label: "Qobliyah Subuh" },
   { id: "qobliyah_dzuhur", label: "Qobliyah Dzuhur" },
   { id: "badiyah_dzuhur", label: "Ba'diyah Dzuhur" },
+  { id: "qobliyah_ashar", label: "Qobliyah Ashar" },
+  { id: "qobliyah_maghrib", label: "Qobliyah Maghrib" },
   { id: "badiyah_maghrib", label: "Ba'diyah Maghrib" },
-  { id: "badiyah_isya", label: "Ba'diyah Isya" }
+  { id: "qobliyah_isya", label: "Qobliyah Isya" },
+  { id: "badiyah_isya", label: "Ba'diyah Isya" },
 ];
 
 export function getEffectivePrayerTime(item, customTimes = {}) {
@@ -60,7 +98,7 @@ export function formatDateLong(key) {
     weekday: "long",
     day: "numeric",
     month: "long",
-    year: "numeric"
+    year: "numeric",
   });
 }
 
