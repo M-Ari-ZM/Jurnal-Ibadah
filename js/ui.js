@@ -1,20 +1,5 @@
-import { FARDHU_ITEMS, RAWATIB_ITEMS, formatPrayerTime, isPrayerTimeReached } from "./utils.js";
+import { FARDHU_ITEMS, formatPrayerTime, isPrayerTimeReached } from "./utils.js";
 import { SURAHS } from "./surahs.js";
-
-function createToggleButton(item, isActive, onToggle) {
-  const btn = document.createElement("button");
-  btn.type = "button";
-  btn.className = `toggle-btn${isActive ? " active" : ""}`;
-  btn.setAttribute("aria-pressed", String(isActive));
-
-  btn.innerHTML = `
-    <span class="toggle-indicator">${isActive ? "✓" : ""}</span>
-    <span>${item.label}</span>
-  `;
-
-  btn.addEventListener("click", () => onToggle(item.id));
-  return btn;
-}
 
 function createRawatibCircle(
   label,
@@ -116,16 +101,6 @@ export function renderFardhuCircle({
 
   container.appendChild(row);
   container.appendChild(progress);
-}
-
-export function renderRawatibButtons({ container, data, onToggleRawatib }) {
-  container.innerHTML = "";
-  RAWATIB_ITEMS.forEach((item) => {
-    const active = Boolean(data.rawatib?.[item.id]);
-    container.appendChild(
-      createToggleButton(item, active, onToggleRawatib)
-    );
-  });
 }
 
 export function renderQuranList(container, entries, onDelete) {

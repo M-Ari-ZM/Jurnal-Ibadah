@@ -12,30 +12,41 @@ function loadAll() {
 
 export function getDayData(dateKey) {
   const all = loadAll();
-  return (
-    all[dateKey] || {
-      fardhu: {},
-      rawatib: {},
-      quran: []
-    }
-  );
+  const entry = all[dateKey];
+  if (!entry || typeof entry !== "object") {
+    return { fardhu: {}, rawatib: {}, quran: [] };
+  }
+  return {
+    fardhu: entry.fardhu && typeof entry.fardhu === "object" ? entry.fardhu : {},
+    rawatib: entry.rawatib && typeof entry.rawatib === "object" ? entry.rawatib : {},
+    quran: Array.isArray(entry.quran) ? entry.quran : []
+  };
 }
 
 export function saveDayData(dateKey, data) {
-  const all = loadAll();
-  all[dateKey] = data;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  try {
+    const all = loadAll();
+    all[dateKey] = data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
 }
 
 export function getCustomPrayerTimes() {
   try {
     const raw = localStorage.getItem(PRAYER_TIMES_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     return {};
   }
 }
 
 export function saveCustomPrayerTimes(times) {
-  localStorage.setItem(PRAYER_TIMES_KEY, JSON.stringify(times));
+  try {
+    localStorage.setItem(PRAYER_TIMES_KEY, JSON.stringify(times));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
 }

@@ -15,8 +15,6 @@ import {
 } from "./ui.js";
 import { registerPWA } from "./pwa.js";
 
-const todayKey = getTodayKey();
-
 const els = {
   todayDateLabel: document.getElementById("todayDateLabel"),
   fardhuCircleWrap: document.getElementById("fardhuCircleWrap"),
@@ -35,6 +33,7 @@ const els = {
 };
 
 function render() {
+  const todayKey = getTodayKey();
   const data = getDayData(todayKey);
   const customTimes = getCustomPrayerTimes();
   els.todayDateLabel.textContent = formatTodayLabel();
@@ -44,23 +43,26 @@ function render() {
     data,
     customTimes,
     onCompleteFardhu: (id) => {
-      const current = getDayData(todayKey);
+      const key = getTodayKey();
+      const current = getDayData(key);
       current.fardhu[id] = true;
-      saveDayData(todayKey, current);
+      saveDayData(key, current);
       render();
     },
     onToggleRawatib: (id) => {
-      const current = getDayData(todayKey);
+      const key = getTodayKey();
+      const current = getDayData(key);
       current.rawatib[id] = !current.rawatib[id];
-      saveDayData(todayKey, current);
+      saveDayData(key, current);
       render();
     }
   });
 
   renderQuranList(els.quranList, data.quran, (index) => {
-    const current = getDayData(todayKey);
+    const key = getTodayKey();
+    const current = getDayData(key);
     current.quran.splice(index, 1);
-    saveDayData(todayKey, current);
+    saveDayData(key, current);
     render();
   });
 
@@ -76,6 +78,10 @@ function updateAyatBounds() {
   els.ayatEndInput.placeholder = String(surah.totalAyat);
 }
 
+function closeSettingsModal() {
+  els.prayerSettingsModal.classList.add("hidden");
+}
+
 els.surahSelect.addEventListener("change", updateAyatBounds);
 
 els.quranForm.addEventListener("submit", (e) => {
@@ -85,15 +91,25 @@ els.quranForm.addEventListener("submit", (e) => {
   const start = Number(els.ayatStartInput.value);
   const end = Number(els.ayatEndInput.value);
 
-  if (!surah || start < 1 || end < start || end > surah.totalAyat) {
-    alert(`Rentang ayat harus antara 1 sampai ${surah ? surah.totalAyat : 1}, dan Ayat Akhir >= Ayat Mulai.`);
+  if (
+    !surah ||
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 1 ||
+    end < start ||
+    end > surah.totalAyat
+  ) {
+    alert(
+      `Rentang ayat harus bilangan bulat antara 1 sampai ${surah ? surah.totalAyat : 1}, dan Ayat Akhir >= Ayat Mulai.`
+    );
     return;
   }
 
+  const key = getTodayKey();
   const ayatLabel = start === end ? String(start) : `${start}-${end}`;
-  const current = getDayData(todayKey);
+  const current = getDayData(key);
   current.quran.push({ surah: surah.name, ayat: ayatLabel });
-  saveDayData(todayKey, current);
+  saveDayData(key, current);
 
   els.ayatStartInput.value = "";
   els.ayatEndInput.value = "";
@@ -106,13 +122,17 @@ els.btnPrayerSettings.addEventListener("click", () => {
   els.prayerSettingsModal.classList.remove("hidden");
 });
 
-els.btnCloseModal.addEventListener("click", () => {
-  els.prayerSettingsModal.classList.add("hidden");
-});
+els.btnCloseModal.addEventListener("click", closeSettingsModal);
 
 els.prayerSettingsModal.addEventListener("click", (e) => {
   if (e.target === els.prayerSettingsModal) {
-    els.prayerSettingsModal.classList.add("hidden");
+    closeSettingsModal();
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !els.prayerSettingsModal.classList.contains("hidden")) {
+    closeSettingsModal();
   }
 });
 
@@ -126,7 +146,7 @@ els.prayerSettingsForm.addEventListener("submit", (e) => {
     }
   });
   saveCustomPrayerTimes(updated);
-  els.prayerSettingsModal.classList.add("hidden");
+  closeSettingsModal();
   render();
 });
 
@@ -135,6 +155,11 @@ els.btnResetPrayerTimes.addEventListener("click", () => {
   renderPrayerTimeInputs(els.prayerTimeInputs, {});
   render();
 });
+
+// Keep date and prayer time lock status fresh automatically
+setInterval(() => {
+  render();
+}, 30000);
 
 registerPWA();
 renderSurahSelect(els.surahSelect);
