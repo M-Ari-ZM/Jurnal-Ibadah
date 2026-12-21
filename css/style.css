@@ -384,11 +384,33 @@ select {
   width: 100%;
 }
 
-.qada-row .rawatib-slot,
+.qada-row .rawatib-slot {
+  width: 78px;
+  height: 56px;
+}
+
 .qada-row .rawatib-circle-btn {
-  width: 68px;
-  height: 68px;
-  font-size: 0.72rem;
+  width: 78px;
+  height: 56px;
+  border-radius: var(--r-md);
+  border: 1.5px dashed #d97706;
+  background: rgba(217, 119, 6, 0.08);
+  color: #92400e;
+  font-size: 0.74rem;
+}
+
+.qada-row .rawatib-circle-btn:hover:not(:disabled) {
+  background: rgba(217, 119, 6, 0.16);
+  border-style: solid;
+  border-color: #d97706;
+  color: #78350f;
+}
+
+.qada-row .rawatib-circle-btn.active {
+  background: rgba(217, 119, 6, 0.22);
+  border-style: solid;
+  border-color: #d97706;
+  color: #78350f;
 }
 
 .qada-btn {
@@ -810,9 +832,9 @@ select {
 
   .qada-row .rawatib-slot,
   .qada-row .rawatib-circle-btn {
-    width: clamp(54px, 16vw, 68px);
-    height: clamp(54px, 16vw, 68px);
-    font-size: clamp(0.64rem, 2.2vw, 0.72rem);
+    width: clamp(62px, 19vw, 78px);
+    height: 52px;
+    font-size: clamp(0.66rem, 2.2vw, 0.74rem);
   }
 
   .qada-btn {
