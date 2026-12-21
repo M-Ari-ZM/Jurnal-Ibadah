@@ -1,4 +1,4 @@
-const CACHE_NAME = "jurnal-ibadah-v5";
+const CACHE_NAME = "jurnal-ibadah-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const ASSETS = [
   "./js/surahs.js",
   "./js/utils.js",
   "./manifest.json",
+  "./public/icons/icon-192.png",
+  "./public/icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {
