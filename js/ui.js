@@ -32,6 +32,29 @@ function createRawatibCircle(
   return slot;
 }
 
+function isPrayerGroupComplete(item, data) {
+  const fardhuDone = Boolean(data.fardhu?.[item.id]);
+  const qobliyahDone = !item.qobliyah || Boolean(data.rawatib?.[item.qobliyah]);
+  const badiyahDone = !item.badiyah || Boolean(data.rawatib?.[item.badiyah]);
+  return fardhuDone && qobliyahDone && badiyahDone;
+}
+
+function getCurrentPrayer(data, customTimes) {
+  for (let i = 0; i < FARDHU_ITEMS.length; i++) {
+    const item = FARDHU_ITEMS[i];
+    if (isPrayerGroupComplete(item, data)) {
+      continue;
+    }
+    const fardhuDone = Boolean(data.fardhu?.[item.id]);
+    const nextItem = FARDHU_ITEMS[i + 1];
+    if (fardhuDone && nextItem && isPrayerTimeReached(nextItem, customTimes)) {
+      continue;
+    }
+    return item;
+  }
+  return null;
+}
+
 export function renderFardhuCircle({
   container,
   data,
@@ -42,17 +65,20 @@ export function renderFardhuCircle({
   container.innerHTML = "";
 
   const doneCount = FARDHU_ITEMS.filter((item) => data.fardhu?.[item.id]).length;
-  const nextPrayer = FARDHU_ITEMS.find((item) => !data.fardhu?.[item.id]);
+  const currentPrayer = getCurrentPrayer(data, customTimes);
 
   const row = document.createElement("div");
   row.className = "fardhu-row";
 
-  const isReady = nextPrayer
-    ? isPrayerTimeReached(nextPrayer, customTimes)
+  const isReady = currentPrayer
+    ? isPrayerTimeReached(currentPrayer, customTimes)
+    : false;
+  const currentFardhuDone = currentPrayer
+    ? Boolean(data.fardhu?.[currentPrayer.id])
     : false;
 
   // Left slot: Qobliyah
-  const qobliyahId = nextPrayer ? nextPrayer.qobliyah : null;
+  const qobliyahId = currentPrayer ? currentPrayer.qobliyah : null;
   const qobliyahActive = qobliyahId ? Boolean(data.rawatib?.[qobliyahId]) : false;
   row.appendChild(
     createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, isReady, onToggleRawatib)
@@ -63,33 +89,38 @@ export function renderFardhuCircle({
   btn.type = "button";
   btn.className = "fardhu-circle-btn";
 
-  if (!nextPrayer) {
+  if (!currentPrayer) {
     btn.classList.add("completed");
     btn.disabled = true;
     btn.innerHTML = `
       <span class="fardhu-circle-name">Selesai</span>
       <span class="fardhu-circle-hint">Alhamdulillah 5/5</span>
     `;
+  } else if (currentFardhuDone) {
+    btn.classList.add("completed");
+    btn.disabled = true;
+    btn.innerHTML = `
+      <span class="fardhu-circle-name">${currentPrayer.label}</span>
+      <span class="fardhu-circle-hint">✓ Selesai</span>
+    `;
+  } else if (!isReady) {
+    btn.classList.add("locked");
+    btn.disabled = true;
+    btn.innerHTML = `
+      <span class="fardhu-circle-name">${currentPrayer.label}</span>
+      <span class="fardhu-circle-hint">Mulai ${formatPrayerTime(currentPrayer, customTimes)}</span>
+    `;
   } else {
-    if (!isReady) {
-      btn.classList.add("locked");
-      btn.disabled = true;
-      btn.innerHTML = `
-        <span class="fardhu-circle-name">${nextPrayer.label}</span>
-        <span class="fardhu-circle-hint">Mulai ${formatPrayerTime(nextPrayer, customTimes)}</span>
-      `;
-    } else {
-      btn.innerHTML = `
-        <span class="fardhu-circle-name">${nextPrayer.label}</span>
-        <span class="fardhu-circle-hint">Ketuk jika sudah</span>
-      `;
-      btn.addEventListener("click", () => onCompleteFardhu(nextPrayer.id));
-    }
+    btn.innerHTML = `
+      <span class="fardhu-circle-name">${currentPrayer.label}</span>
+      <span class="fardhu-circle-hint">Ketuk jika sudah</span>
+    `;
+    btn.addEventListener("click", () => onCompleteFardhu(currentPrayer.id));
   }
   row.appendChild(btn);
 
   // Right slot: Ba'diyah
-  const badiyahId = nextPrayer ? nextPrayer.badiyah : null;
+  const badiyahId = currentPrayer ? currentPrayer.badiyah : null;
   const badiyahActive = badiyahId ? Boolean(data.rawatib?.[badiyahId]) : false;
   row.appendChild(
     createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, isReady, onToggleRawatib)
