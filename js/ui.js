@@ -39,20 +39,53 @@ function isPrayerGroupComplete(item, data) {
   return fardhuDone && qobliyahDone && badiyahDone;
 }
 
-function getCurrentPrayer(data, customTimes) {
+function getScheduledPrayerIndex(customTimes) {
+  let latest = -1;
   for (let i = 0; i < FARDHU_ITEMS.length; i++) {
-    const item = FARDHU_ITEMS[i];
-    if (isPrayerGroupComplete(item, data)) {
-      continue;
+    if (isPrayerTimeReached(FARDHU_ITEMS[i], customTimes)) {
+      latest = i;
     }
-    const fardhuDone = Boolean(data.fardhu?.[item.id]);
-    const nextItem = FARDHU_ITEMS[i + 1];
-    if (fardhuDone && nextItem && isPrayerTimeReached(nextItem, customTimes)) {
-      continue;
-    }
-    return item;
   }
-  return null;
+  return latest;
+}
+
+function getPrayerDisplayState(data, customTimes) {
+  const scheduledIndex = getScheduledPrayerIndex(customTimes);
+
+  if (scheduledIndex === -1) {
+    return {
+      currentPrayer: FARDHU_ITEMS[0],
+      qadaPrayer: null,
+      allDone: false
+    };
+  }
+
+  const prevPrayer = scheduledIndex > 0 ? FARDHU_ITEMS[scheduledIndex - 1] : null;
+  const qadaPrayer =
+    prevPrayer && !data.fardhu?.[prevPrayer.id] ? prevPrayer : null;
+
+  const activePrayer = FARDHU_ITEMS[scheduledIndex];
+  if (isPrayerGroupComplete(activePrayer, data)) {
+    const nextPrayer = FARDHU_ITEMS[scheduledIndex + 1] || null;
+    if (!nextPrayer) {
+      return {
+        currentPrayer: null,
+        qadaPrayer,
+        allDone: FARDHU_ITEMS.every((item) => data.fardhu?.[item.id])
+      };
+    }
+    return {
+      currentPrayer: nextPrayer,
+      qadaPrayer,
+      allDone: false
+    };
+  }
+
+  return {
+    currentPrayer: activePrayer,
+    qadaPrayer,
+    allDone: false
+  };
 }
 
 export function renderFardhuCircle({
@@ -60,12 +93,16 @@ export function renderFardhuCircle({
   data,
   customTimes,
   onCompleteFardhu,
+  onCompleteQada,
   onToggleRawatib
 }) {
   container.innerHTML = "";
 
   const doneCount = FARDHU_ITEMS.filter((item) => data.fardhu?.[item.id]).length;
-  const currentPrayer = getCurrentPrayer(data, customTimes);
+  const { currentPrayer, qadaPrayer, allDone } = getPrayerDisplayState(
+    data,
+    customTimes
+  );
 
   const row = document.createElement("div");
   row.className = "fardhu-row";
@@ -94,7 +131,7 @@ export function renderFardhuCircle({
     btn.disabled = true;
     btn.innerHTML = `
       <span class="fardhu-circle-name">Selesai</span>
-      <span class="fardhu-circle-hint">Alhamdulillah 5/5</span>
+      <span class="fardhu-circle-hint">${allDone ? "Alhamdulillah 5/5" : `Tercatat ${doneCount}/5`}</span>
     `;
   } else if (currentFardhuDone) {
     btn.classList.add("completed");
@@ -131,6 +168,39 @@ export function renderFardhuCircle({
   progress.textContent = `Selesai hari ini: ${doneCount} / ${FARDHU_ITEMS.length}`;
 
   container.appendChild(row);
+
+  if (qadaPrayer) {
+    const qadaRow = document.createElement("div");
+    qadaRow.className = "qada-row";
+
+    // Left slot: Qobliyah
+    const qobliyahId = qadaPrayer.qobliyah;
+    const qobliyahActive = qobliyahId ? Boolean(data.rawatib?.[qobliyahId]) : false;
+    qadaRow.appendChild(
+      createRawatibCircle("Qobliyah", qobliyahId, qobliyahActive, true, onToggleRawatib)
+    );
+
+    // Center slot: Qada Fardhu button
+    const qadaBtn = document.createElement("button");
+    qadaBtn.type = "button";
+    qadaBtn.className = "qada-btn";
+    qadaBtn.innerHTML = `
+      <span>Qada ${qadaPrayer.label}</span>
+      <span class="qada-btn-hint">Belum tercatat · Ketuk jika sudah</span>
+    `;
+    qadaBtn.addEventListener("click", () => onCompleteQada(qadaPrayer.id));
+    qadaRow.appendChild(qadaBtn);
+
+    // Right slot: Ba'diyah
+    const badiyahId = qadaPrayer.badiyah;
+    const badiyahActive = badiyahId ? Boolean(data.rawatib?.[badiyahId]) : false;
+    qadaRow.appendChild(
+      createRawatibCircle("Ba'diyah", badiyahId, badiyahActive, true, onToggleRawatib)
+    );
+
+    container.appendChild(qadaRow);
+  }
+
   container.appendChild(progress);
 }
 
@@ -171,12 +241,13 @@ export function renderDoneList(
 
   FARDHU_ITEMS.forEach((item) => {
     const fardhuDone = Boolean(data.fardhu?.[item.id]);
+    const isQada = Boolean(data.qada?.[item.id]);
     const qobliyahDone = item.qobliyah && Boolean(data.rawatib?.[item.qobliyah]);
     const badiyahDone = item.badiyah && Boolean(data.rawatib?.[item.badiyah]);
 
     if (fardhuDone || qobliyahDone || badiyahDone) {
       const badges = [];
-      if (fardhuDone) badges.push("Fardhu");
+      if (fardhuDone) badges.push(isQada ? "Qada" : "Fardhu");
       if (qobliyahDone) badges.push("Qobliyah");
       if (badiyahDone) badges.push("Ba'diyah");
 

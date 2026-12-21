@@ -73,6 +73,14 @@ function renderTodayView() {
       saveDayData(key, current);
       render();
     },
+    onCompleteQada: (id) => {
+      const key = getTodayKey();
+      const current = getDayData(key);
+      current.fardhu[id] = true;
+      current.qada[id] = true;
+      saveDayData(key, current);
+      render();
+    },
     onToggleRawatib: (id) => {
       const key = getTodayKey();
       const current = getDayData(key);

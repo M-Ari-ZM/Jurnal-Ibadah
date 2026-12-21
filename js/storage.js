@@ -15,11 +15,12 @@ export function getDayData(dateKey) {
   const all = loadAllRecords();
   const entry = all[dateKey];
   if (!entry || typeof entry !== "object") {
-    return { fardhu: {}, rawatib: {}, quran: [] };
+    return { fardhu: {}, rawatib: {}, qada: {}, quran: [] };
   }
   return {
     fardhu: entry.fardhu && typeof entry.fardhu === "object" ? entry.fardhu : {},
     rawatib: entry.rawatib && typeof entry.rawatib === "object" ? entry.rawatib : {},
+    qada: entry.qada && typeof entry.qada === "object" ? entry.qada : {},
     quran: Array.isArray(entry.quran) ? entry.quran : []
   };
 }
