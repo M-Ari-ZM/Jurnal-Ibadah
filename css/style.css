@@ -69,7 +69,46 @@ select {
 
 /* Header */
 .app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   margin-bottom: 20px;
+}
+
+/* Mode Switcher */
+.mode-switcher {
+  display: inline-flex;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 4px;
+  gap: 4px;
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  min-height: 36px;
+  transition: all var(--dur) var(--ease);
+}
+
+.mode-btn.active {
+  background: var(--bg-surface);
+  color: var(--accent-hover);
+  box-shadow: 0 2px 8px rgba(19, 42, 30, 0.08);
+}
+
+.mode-btn:hover:not(.active) {
+  color: var(--text-primary);
 }
 
 .brand {
@@ -498,6 +537,85 @@ select {
   color: var(--accent-hover);
 }
 
+/* Calendar */
+.calendar-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+
+.calendar-weekdays {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  min-height: 40px;
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  background: var(--bg-root);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: all var(--dur) var(--ease);
+}
+
+.cal-day:hover:not(.empty) {
+  background: var(--bg-raised);
+  border-color: var(--border-light);
+}
+
+.cal-day.empty {
+  background: transparent;
+  cursor: default;
+}
+
+.cal-day.today {
+  border-color: var(--border-light);
+  font-weight: 800;
+}
+
+.cal-day.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-hover);
+  opacity: 0.65;
+}
+
+.cal-dot.full {
+  opacity: 1;
+}
+
+.cal-day.selected .cal-dot {
+  background: #ffffff;
+  opacity: 1;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
@@ -578,6 +696,25 @@ select {
 
   .app-header {
     margin-bottom: 16px;
+  }
+
+  .mode-switcher {
+    width: 100%;
+  }
+
+  .mode-btn {
+    flex: 1;
+    min-height: 40px;
+  }
+
+  .calendar-weekdays,
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .cal-day {
+    min-height: 38px;
+    font-size: 0.84rem;
   }
 
   .brand-icon {

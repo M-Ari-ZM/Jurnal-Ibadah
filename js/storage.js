@@ -1,17 +1,18 @@
 const STORAGE_KEY = "jurnal_ibadah_simple_v1";
 const PRAYER_TIMES_KEY = "jurnal_ibadah_prayer_times_v1";
 
-function loadAll() {
+export function loadAllRecords() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     return {};
   }
 }
 
 export function getDayData(dateKey) {
-  const all = loadAll();
+  const all = loadAllRecords();
   const entry = all[dateKey];
   if (!entry || typeof entry !== "object") {
     return { fardhu: {}, rawatib: {}, quran: [] };
@@ -25,7 +26,7 @@ export function getDayData(dateKey) {
 
 export function saveDayData(dateKey, data) {
   try {
-    const all = loadAll();
+    const all = loadAllRecords();
     all[dateKey] = data;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   } catch {

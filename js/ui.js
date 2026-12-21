@@ -130,7 +130,11 @@ export function renderQuranList(container, entries, onDelete) {
   });
 }
 
-export function renderDoneList(container, data) {
+export function renderDoneList(
+  container,
+  data,
+  emptyText = "Belum ada ibadah yang dicatat hari ini."
+) {
   container.innerHTML = "";
   const items = [];
 
@@ -160,7 +164,7 @@ export function renderDoneList(container, data) {
   });
 
   if (items.length === 0) {
-    container.innerHTML = `<p class="card-subtitle">Belum ada ibadah yang dicatat hari ini.</p>`;
+    container.innerHTML = `<p class="card-subtitle">${emptyText}</p>`;
     return;
   }
 

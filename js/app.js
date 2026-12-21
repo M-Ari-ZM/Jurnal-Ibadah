@@ -1,8 +1,15 @@
-import { FARDHU_ITEMS, formatTodayLabel, getTodayKey } from "./utils.js";
+import {
+  FARDHU_ITEMS,
+  formatDateLong,
+  formatTodayLabel,
+  fromDateKey,
+  getTodayKey
+} from "./utils.js";
 import { SURAHS } from "./surahs.js";
 import {
   getCustomPrayerTimes,
   getDayData,
+  loadAllRecords,
   saveCustomPrayerTimes,
   saveDayData
 } from "./storage.js";
@@ -13,10 +20,21 @@ import {
   renderQuranList,
   renderSurahSelect
 } from "./ui.js";
+import { renderCalendar } from "./calendar.js";
 import { registerPWA } from "./pwa.js";
+
+const state = {
+  mode: "today", // "today" | "all"
+  selectedDateKey: getTodayKey(),
+  calendarMonthDate: new Date()
+};
 
 const els = {
   todayDateLabel: document.getElementById("todayDateLabel"),
+  btnModeToday: document.getElementById("btnModeToday"),
+  btnModeAll: document.getElementById("btnModeAll"),
+  dailyView: document.getElementById("dailyView"),
+  allDataView: document.getElementById("allDataView"),
   fardhuCircleWrap: document.getElementById("fardhuCircleWrap"),
   quranForm: document.getElementById("quranForm"),
   surahSelect: document.getElementById("surahSelect"),
@@ -24,6 +42,12 @@ const els = {
   ayatEndInput: document.getElementById("ayatEndInput"),
   quranList: document.getElementById("quranList"),
   doneList: document.getElementById("doneList"),
+  calendarMonthLabel: document.getElementById("calendarMonthLabel"),
+  calendarGrid: document.getElementById("calendarGrid"),
+  btnPrevMonth: document.getElementById("btnPrevMonth"),
+  btnNextMonth: document.getElementById("btnNextMonth"),
+  selectedDateLabel: document.getElementById("selectedDateLabel"),
+  historyDoneList: document.getElementById("historyDoneList"),
   btnPrayerSettings: document.getElementById("btnPrayerSettings"),
   prayerSettingsModal: document.getElementById("prayerSettingsModal"),
   btnCloseModal: document.getElementById("btnCloseModal"),
@@ -32,7 +56,7 @@ const els = {
   btnResetPrayerTimes: document.getElementById("btnResetPrayerTimes")
 };
 
-function render() {
+function renderTodayView() {
   const todayKey = getTodayKey();
   const data = getDayData(todayKey);
   const customTimes = getCustomPrayerTimes();
@@ -69,6 +93,54 @@ function render() {
   renderDoneList(els.doneList, data);
 }
 
+function renderAllDataView() {
+  const allRecords = loadAllRecords();
+  renderCalendar({
+    container: els.calendarGrid,
+    monthLabelEl: els.calendarMonthLabel,
+    currentMonthDate: state.calendarMonthDate,
+    selectedDateKey: state.selectedDateKey,
+    allRecords,
+    onSelectDate: (dateKey) => {
+      state.selectedDateKey = dateKey;
+      state.calendarMonthDate = fromDateKey(dateKey);
+      renderAllDataView();
+    }
+  });
+
+  const selectedData = getDayData(state.selectedDateKey);
+  els.selectedDateLabel.textContent = formatDateLong(state.selectedDateKey);
+  renderDoneList(
+    els.historyDoneList,
+    selectedData,
+    "Belum ada ibadah yang dicatat pada tanggal ini."
+  );
+}
+
+function render() {
+  renderTodayView();
+  if (state.mode === "all") {
+    renderAllDataView();
+  }
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  const isToday = mode === "today";
+  els.btnModeToday.classList.toggle("active", isToday);
+  els.btnModeToday.setAttribute("aria-selected", String(isToday));
+  els.btnModeAll.classList.toggle("active", !isToday);
+  els.btnModeAll.setAttribute("aria-selected", String(!isToday));
+  els.dailyView.classList.toggle("hidden", !isToday);
+  els.allDataView.classList.toggle("hidden", isToday);
+
+  if (!isToday) {
+    renderAllDataView();
+  } else {
+    renderTodayView();
+  }
+}
+
 function updateAyatBounds() {
   const surahNum = Number(els.surahSelect.value);
   const surah = SURAHS.find((s) => s.number === surahNum) || SURAHS[0];
@@ -81,6 +153,27 @@ function updateAyatBounds() {
 function closeSettingsModal() {
   els.prayerSettingsModal.classList.add("hidden");
 }
+
+els.btnModeToday.addEventListener("click", () => setMode("today"));
+els.btnModeAll.addEventListener("click", () => setMode("all"));
+
+els.btnPrevMonth.addEventListener("click", () => {
+  state.calendarMonthDate = new Date(
+    state.calendarMonthDate.getFullYear(),
+    state.calendarMonthDate.getMonth() - 1,
+    1
+  );
+  renderAllDataView();
+});
+
+els.btnNextMonth.addEventListener("click", () => {
+  state.calendarMonthDate = new Date(
+    state.calendarMonthDate.getFullYear(),
+    state.calendarMonthDate.getMonth() + 1,
+    1
+  );
+  renderAllDataView();
+});
 
 els.surahSelect.addEventListener("change", updateAyatBounds);
 
@@ -158,7 +251,7 @@ els.btnResetPrayerTimes.addEventListener("click", () => {
 
 // Keep date and prayer time lock status fresh automatically
 setInterval(() => {
-  render();
+  renderTodayView();
 }, 30000);
 
 registerPWA();

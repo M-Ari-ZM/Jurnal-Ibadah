@@ -1,9 +1,10 @@
-const CACHE_NAME = "jurnal-ibadah-v7";
+const CACHE_NAME = "jurnal-ibadah-v8";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/style.css",
   "./js/app.js",
+  "./js/calendar.js",
   "./js/storage.js",
   "./js/ui.js",
   "./js/pwa.js",

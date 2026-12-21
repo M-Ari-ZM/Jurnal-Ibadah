@@ -52,10 +52,31 @@
             <p class="brand-subtitle" id="todayDateLabel">Hari ini</p>
           </div>
         </div>
+
+        <nav class="mode-switcher" role="tablist" aria-label="Pilih tampilan">
+          <button
+            type="button"
+            id="btnModeToday"
+            class="mode-btn active"
+            role="tab"
+            aria-selected="true"
+          >
+            Hari Ini
+          </button>
+          <button
+            type="button"
+            id="btnModeAll"
+            class="mode-btn"
+            role="tab"
+            aria-selected="false"
+          >
+            Semua Data
+          </button>
+        </nav>
       </header>
 
-      <!-- Main Content -->
-      <main class="main-stack">
+      <!-- Main Content: Hari Ini -->
+      <main class="main-stack" id="dailyView">
         <!-- Card 1: Shalat Fardhu & Rawatib + Riwayat Hari Ini -->
         <section class="card">
           <div class="card-header card-header-row">
@@ -150,6 +171,65 @@
           <div class="quran-list" id="quranList"></div>
         </section>
       </main>
+
+      <!-- Main Content: Semua Data -->
+      <section class="main-stack hidden" id="allDataView" aria-label="Semua Data">
+        <!-- Card 1: Kalender Tanggal -->
+        <div class="card">
+          <div class="card-header card-header-row">
+            <div>
+              <h2 class="card-title">Pilih Tanggal</h2>
+              <p class="card-subtitle" id="calendarMonthLabel">Bulan ini</p>
+            </div>
+            <div class="calendar-nav">
+              <button
+                type="button"
+                class="btn-icon"
+                id="btnPrevMonth"
+                title="Bulan sebelumnya"
+                aria-label="Bulan sebelumnya"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="btn-icon"
+                id="btnNextMonth"
+                title="Bulan berikutnya"
+                aria-label="Bulan berikutnya"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span>Min</span>
+            <span>Sen</span>
+            <span>Sel</span>
+            <span>Rab</span>
+            <span>Kam</span>
+            <span>Jum</span>
+            <span>Sab</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <!-- Card 2: Jurnal pada Tanggal Terpilih -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Jurnal Tanggal</h2>
+              <p class="card-subtitle" id="selectedDateLabel">Pilih tanggal di atas</p>
+            </div>
+          </div>
+          <div class="done-list" id="historyDoneList"></div>
+        </div>
+      </section>
     </div>
 
     <!-- Modal Pengaturan Waktu Shalat -->
